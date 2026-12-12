@@ -10,7 +10,7 @@
 @font-face { font-family: 'Cinzel'; src: url('../schriften/cinzel-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 
 :root {
-  color-scheme: dark;
+  color-scheme: dark only;
   /* Raum und Tisch */
   --raum: #06080d;
   --raum-2: #0d131d;
@@ -151,7 +151,7 @@ button { font-family: inherit; }
 /* Die Seite hat schon ein eigenes dunkles Aussehen. Browser mit Dunkelmodus
    (z. B. Samsung Internet) sollen deshalb nichts umfärben. */
 @media (prefers-color-scheme: dark) {
-  :root { color-scheme: dark; }
+  :root { color-scheme: dark only; }
   html, body { background-color: #06080d; color: #f3efe6; }
   .karte .vorne { background: #fbf8f1; }
 }
