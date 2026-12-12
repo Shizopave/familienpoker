@@ -64,7 +64,7 @@
 
   /* ---------- Seiten ---------- */
   function zeigeSeite(id) {
-    ['sBeitreten', 'sLobby', 'sSpiel'].forEach(function (s) { $(s).classList.toggle('versteckt', s !== id); });
+    ['sBeitreten', 'sLobby', 'sSpiel', 'sEnde'].forEach(function (s) { $(s).classList.toggle('versteckt', s !== id); });
   }
 
   /* ---------- Beitreten ---------- */
@@ -387,6 +387,7 @@
   $('mPause').addEventListener('click', function () { leiter('pause', { an: !d.pausiert }); schliesseMenue(); });
   $('mQr').addEventListener('click', function () { leiter('qr', { an: !d.qrGross }); schliesseMenue(); });
   $('mStufe').addEventListener('click', function () { bestaetige(this, 'Blinds erhöhen? Nochmal tippen', function () { leiter('stufe'); }); });
+  $('mBeenden').addEventListener('click', function () { bestaetige(this, 'Spiel beenden? Nochmal tippen', function () { leiter('beenden').then(function (r) { if (r.ok && r.nachHand) toast('Das Spiel endet nach dieser Hand.'); }); schliesseMenue(); }); });
   $('mNeu').addEventListener('click', function () { bestaetige(this, 'Alles zurücksetzen? Nochmal tippen', function () { leiter('lobby'); schliesseMenue(); }); });
   $('mVerlassen').addEventListener('click', function () { bestaetige(this, 'Wirklich gehen? Nochmal tippen', function () { schliesseMenue(); verlassen(); }); });
 
@@ -401,6 +402,7 @@
     $('mLeiter').classList.toggle('versteckt', !d.ich.leiter);
     $('mQr').textContent = d.qrGross ? 'Großen QR-Code ausblenden' : 'QR-Code groß am Fernseher zeigen';
     $('mPause').textContent = d.pausiert ? 'Spiel fortsetzen' : 'Nach dieser Hand pausieren';
+    $('mBeenden').classList.toggle('versteckt', d.phase !== 'spiel' || !!d.endeBald);
     var box = $('mSpieler');
     box.innerHTML = '';
     d.sitze.forEach(function (s, i) {
@@ -534,9 +536,105 @@
       return;
     }
     if (d.phase === 'lobby') { zeigeSeite('sLobby'); zeichneLobby(); zeigeWahl(d.einst); warDran = false; $('dranRahmen').classList.remove('an'); return; }
+    if (d.phase === 'ende' && d.endstand) { zeigeSeite('sEnde'); zeichneEnde(); warDran = false; $('dranRahmen').classList.remove('an'); return; }
     zeigeSeite('sSpiel');
     zeichneSpiel();
     if ($('blattMenue').classList.contains('offen')) zeichneMenue();
+  }
+
+  /* ---------- Emoji-Reaktionen ---------- */
+  function emojiZu() { $('emojiLeiste').classList.add('versteckt'); }
+  $('knopfEmoji').addEventListener('click', function (e) { e.stopPropagation(); $('emojiLeiste').classList.toggle('versteckt'); });
+  Array.prototype.forEach.call(document.querySelectorAll('#emojiLeiste button'), function (b) {
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      emojiZu();
+      P.sende('/api/emoji', { token: token, e: b.dataset.e }).then(function (r) {
+        if (!r.ok && r.grund === 'zuSchnell') toast('Kurz warten …');
+      });
+      try { if (navigator.vibrate) navigator.vibrate(30); } catch (x) { /* egal */ }
+    });
+  });
+  document.addEventListener('click', function (e) {
+    if (!$('emojiLeiste').classList.contains('versteckt') && !$('emojiLeiste').contains(e.target)) emojiZu();
+  });
+
+  /* ---------- Hilfe: Welche Hand schlägt welche? ---------- */
+  var HAENDE = [
+    ['Royal Flush', 'Zehn bis Ass in einer Farbe', ['AS', 'KS', 'QS', 'JS', 'TS']],
+    ['Straight Flush', 'Fünf in einer Reihe, alle in einer Farbe', ['9H', '8H', '7H', '6H', '5H']],
+    ['Vierling', 'Vier gleiche Werte', ['QC', 'QD', 'QH', 'QS', '7D']],
+    ['Full House', 'Drilling und ein Paar', ['KH', 'KC', 'KD', '4S', '4H']],
+    ['Flush', 'Fünf Karten in einer Farbe', ['AD', 'JD', '8D', '6D', '2D']],
+    ['Straße', 'Fünf in einer Reihe, Farbe egal', ['TC', '9D', '8S', '7H', '6C']],
+    ['Drilling', 'Drei gleiche Werte', ['7S', '7H', '7C', 'KD', '2S']],
+    ['Zwei Paare', 'Zwei verschiedene Paare', ['JH', 'JS', '5C', '5D', 'AH']],
+    ['Ein Paar', 'Zwei gleiche Werte', ['TH', 'TC', 'AS', '8D', '4C']],
+    ['Höchste Karte', 'Nichts davon: die höchste Karte zählt', ['AC', 'JD', '9S', '6H', '3C']]
+  ];
+  function zeichneHilfe() {
+    var l = $('hilfeListe');
+    if (l.children.length) return;
+    HAENDE.forEach(function (h, k) {
+      var z = el('div', 'hilfe-zeile');
+      var kopf = el('div', 'hilfe-kopf');
+      kopf.appendChild(el('span', 'hilfe-nr', String(k + 1)));
+      kopf.appendChild(el('span', 'hilfe-name', h[0]));
+      z.appendChild(kopf);
+      z.appendChild(el('div', 'hilfe-text', h[1]));
+      var kk = el('div', 'hilfe-karten');
+      h[2].forEach(function (c) { kk.appendChild(P.karte(c, true)); });
+      z.appendChild(kk);
+      l.appendChild(z);
+    });
+  }
+  function oeffneHilfe() { zeichneHilfe(); $('hilfeHinter').classList.remove('versteckt'); $('blattHilfe').classList.add('offen'); }
+  function schliesseHilfe() { $('hilfeHinter').classList.add('versteckt'); $('blattHilfe').classList.remove('offen'); }
+  $('mHilfe').addEventListener('click', function () { schliesseMenue(); oeffneHilfe(); });
+  $('knopfHilfeLobby').addEventListener('click', oeffneHilfe);
+  $('knopfHilfeEnde').addEventListener('click', oeffneHilfe);
+  $('hilfeHinter').addEventListener('click', schliesseHilfe);
+  $('hilfeZu').addEventListener('click', schliesseHilfe);
+
+  /* ---------- Spielende ---------- */
+  $('knopfNeuesSpiel').addEventListener('click', function () { leiter('lobby'); });
+  function zeichneEnde() {
+    var e = d.endstand, ich = d.ich;
+    var erster = e.liste[0];
+    var mehrere = e.liste.filter(function (x) { return x.platz === 1; });
+    $('eSieger').textContent = mehrere.length > 1 ? mehrere.map(function (x) { return x.name; }).join(' & ') + ' gewinnen!' : (erster ? erster.name + ' gewinnt!' : '');
+    var meins = e.liste.find(function (x) { return x.sitz === ich.sitz; });
+    $('ePlatz').textContent = meins ? (meins.platz === 1 ? 'Glückwunsch, du hast gewonnen!' : 'Du bist auf Platz ' + meins.platz + ' von ' + e.liste.length + '.') : '';
+    var l = $('eListe');
+    l.innerHTML = '';
+    e.liste.forEach(function (x) {
+      var z = el('div', 'ende-zeile' + (x.sitz === ich.sitz ? ' ich' : ''));
+      z.appendChild(el('div', 'ende-nr', x.platz + '.'));
+      var a = el('div', 'avatar', (x.name[0] || '?').toUpperCase());
+      a.style.setProperty('--farbe', x.farbe);
+      z.appendChild(a);
+      var mitte = el('div', 'ende-mitte');
+      mitte.appendChild(el('div', 'ende-name', x.name));
+      mitte.appendChild(el('div', 'ende-info', x.gewonnen + (x.gewonnen === 1 ? ' Hand' : ' Hände') + ' gewonnen' + (x.nachkaeufe ? ' · ' + x.nachkaeufe + '× neu eingestiegen' : '')));
+      z.appendChild(mitte);
+      var wert = e.mitNachkauf ? (x.bilanz > 0 ? '+' : '') + zahl(x.bilanz) : zahl(x.chips);
+      z.appendChild(el('div', 'ende-wert' + (e.mitNachkauf && x.bilanz < 0 ? ' minus' : ''), wert));
+      l.appendChild(z);
+    });
+    var f = [];
+    f.push(e.haende + (e.haende === 1 ? ' Hand' : ' Hände') + ' gespielt' + (e.minuten ? ' in ' + dauerText(e.minuten) : ''));
+    if (e.rekord) f.push('Größter Pot: ' + zahl(e.rekord.betrag) + ' (' + e.rekord.name + ', Hand ' + e.rekord.hand + ')');
+    if (e.mitNachkauf) f.push('Gewertet wird Gewinn oder Verlust, weil neu eingestiegen wurde.');
+    $('eFakten').innerHTML = '';
+    f.forEach(function (t) { $('eFakten').appendChild(el('div', '', t)); });
+    $('knopfNeuesSpiel').classList.toggle('versteckt', !ich.leiter);
+    var leiterSitz = d.sitze.find(function (s) { return s && s.leiter; });
+    $('eWarte').textContent = ich.leiter ? '' : (leiterSitz ? leiterSitz.name + ' kann ein neues Spiel starten.' : '');
+  }
+  function dauerText(min) {
+    if (min < 60) return min + (min === 1 ? ' Minute' : ' Minuten');
+    var h = Math.floor(min / 60), m = min % 60;
+    return h + ' Std' + (m ? ' ' + m + ' Min' : '');
   }
 
   P.vorladen();

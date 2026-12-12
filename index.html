@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
-<title>Familien-Poker</title>
+<title>Poker · Texas Hold'em</title>
 <link rel="stylesheet" href="css/grund.css">
 <link rel="stylesheet" href="css/handy.css">
 </head>
@@ -20,7 +20,7 @@
   <!-- Beitreten -->
   <section id="sBeitreten" class="seite versteckt">
     <div class="beitreten-kopf">
-      <div class="logo-gross"><span class="farben">♠ ♥ ♦ ♣</span><span class="gold-text">Familien-Poker</span></div>
+      <div class="logo-gross"><span class="farben">♠ ♥ ♦ ♣</span><span class="gold-text">Poker</span></div>
       <div class="unter">Setz dich an den Tisch</div>
     </div>
     <form id="formBeitreten" class="karte-box" autocomplete="off">
@@ -57,6 +57,7 @@
       <button class="knopf leise" id="knopfBot">+ Testspieler (Computer) dazu</button>
     </div>
     <div class="warte-hinweis" id="lWarte"></div>
+    <button class="knopf leise hilfe-knopf" id="knopfHilfeLobby">Welche Hand schlägt welche?</button>
     <button class="knopf leise" id="knopfLobbyVerlassen">Tisch verlassen</button>
   </section>
 
@@ -70,8 +71,19 @@
           <div class="kopf-chips"><span id="sChips">0</span></div>
         </div>
       </div>
-      <button class="menue-knopf" id="knopfMenue" aria-label="Menü"><span></span><span></span><span></span></button>
+      <div class="kopf-knoepfe">
+        <button class="emoji-knopf" id="knopfEmoji" aria-label="Reaktion senden"><img src="emoji/lachen.svg" alt=""></button>
+        <button class="menue-knopf" id="knopfMenue" aria-label="Menü"><span></span><span></span><span></span></button>
+      </div>
     </header>
+    <div class="emoji-leiste versteckt" id="emojiLeiste">
+      <button data-e="lachen"><img src="emoji/lachen.svg" alt="Lachen"></button>
+      <button data-e="schreck"><img src="emoji/schreck.svg" alt="Schreck"></button>
+      <button data-e="klatschen"><img src="emoji/klatschen.svg" alt="Applaus"></button>
+      <button data-e="cool"><img src="emoji/cool.svg" alt="Cool"></button>
+      <button data-e="denken"><img src="emoji/denken.svg" alt="Hmm"></button>
+      <button data-e="weinen"><img src="emoji/weinen.svg" alt="Weinen"></button>
+    </div>
 
     <div class="tischinfo">
       <div class="ti-zeile">
@@ -109,6 +121,24 @@
     </div>
   </section>
 
+  <!-- Spielende -->
+  <section id="sEnde" class="seite versteckt">
+    <div class="ende-kopf">
+      <div class="ende-pokal">🏆</div>
+      <div class="ende-titel">Spiel vorbei</div>
+      <div class="ende-sieger gold-text" id="eSieger"></div>
+      <div class="ende-platz" id="ePlatz"></div>
+    </div>
+    <div class="karte-box">
+      <div class="box-titel">Rangliste</div>
+      <div class="ende-liste" id="eListe"></div>
+      <div class="ende-fakten" id="eFakten"></div>
+    </div>
+    <button class="knopf gross gold" id="knopfNeuesSpiel">Neues Spiel</button>
+    <div class="warte-hinweis" id="eWarte"></div>
+    <button class="knopf leise hilfe-knopf" id="knopfHilfeEnde">Welche Hand schlägt welche?</button>
+  </section>
+
   <!-- Erhöhen -->
   <div class="blatt-hinter versteckt" id="erhoehenHinter"></div>
   <div class="blatt" id="blattErhoehen">
@@ -142,6 +172,7 @@
     <div class="menue-liste">
       <button class="menue-punkt" id="mAussetzen">Ab der nächsten Hand aussetzen</button>
       <button class="menue-punkt" id="mTon">Ton aus</button>
+      <button class="menue-punkt" id="mHilfe">Welche Hand schlägt welche?</button>
       <div id="mLeiter">
         <div class="menue-gruppe">Spielleitung</div>
         <button class="menue-punkt" id="mPause">Spiel pausieren</button>
@@ -152,11 +183,22 @@
         <div class="einst" data-einst="nachkauf"><div class="einst-titel">Neu einsteigen erlaubt</div><div class="wahl" data-werte="true,false" data-text="ja,nein"></div></div>
         <div class="menue-gruppe">Spieler</div>
         <div id="mSpieler"></div>
+        <button class="menue-punkt" id="mBeenden">Spiel beenden (Siegerehrung)</button>
         <button class="menue-punkt warnung" id="mNeu">Neues Spiel (alle Chips zurücksetzen)</button>
       </div>
       <button class="menue-punkt warnung" id="mVerlassen">Tisch verlassen</button>
     </div>
     <button class="knopf leise" id="mZu">Schließen</button>
+  </div>
+
+  <!-- Hilfe: Handränge -->
+  <div class="blatt-hinter versteckt" id="hilfeHinter"></div>
+  <div class="blatt" id="blattHilfe">
+    <div class="blatt-griff"></div>
+    <div class="blatt-titel">Welche Hand schlägt welche?</div>
+    <div class="hilfe-unter">Von oben (am besten) nach unten. Du nimmst immer die besten 5 Karten aus deinen 2 Karten und den 5 Karten in der Mitte.</div>
+    <div class="hilfe-liste" id="hilfeListe"></div>
+    <button class="knopf leise" id="hilfeZu">Schließen</button>
   </div>
 
   <div class="dran-rahmen" id="dranRahmen"></div>

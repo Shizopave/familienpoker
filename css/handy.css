@@ -245,3 +245,51 @@ section.seite {
 
 /* Spielleiter: dezenter goldener Ring */
 .avatar.leiter { box-shadow: 0 0 0 2px rgba(0, 0, 0, .6), 0 0 0 4px rgba(214, 178, 94, .85); }
+
+/* ---------- Emoji-Reaktionen ---------- */
+.kopf { position: relative; }
+.kopf-knoepfe { display: flex; gap: 8px; flex: none; }
+.emoji-knopf { appearance: none; border: 0; background: rgba(255, 255, 255, .08); width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.emoji-knopf img { width: 28px; height: 28px; display: block; }
+.emoji-leiste {
+  position: absolute; z-index: 40; right: 14px; top: 76px;
+  display: grid; grid-template-columns: repeat(3, 64px); gap: 8px; padding: 10px;
+  background: #1a2130; border: 1px solid rgba(214, 178, 94, .35); border-radius: 20px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .6);
+}
+.emoji-leiste button { appearance: none; border: 0; background: rgba(255, 255, 255, .06); border-radius: 16px; width: 64px; height: 64px; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.emoji-leiste button:active { transform: scale(.9); background: rgba(255, 255, 255, .14); }
+.emoji-leiste img { width: 40px; height: 40px; display: block; }
+#sSpiel { position: relative; }
+
+/* ---------- Hilfe: Handränge ---------- */
+.hilfe-knopf { margin-top: 10px; }
+.hilfe-unter { text-align: center; color: var(--text-3); font-size: 14px; margin: 8px 4px 12px; line-height: 1.4; }
+.hilfe-liste { display: flex; flex-direction: column; gap: 10px; }
+.hilfe-zeile { background: rgba(255, 255, 255, .05); border-radius: 16px; padding: 10px 12px 12px; }
+.hilfe-kopf { display: flex; align-items: center; gap: 10px; }
+.hilfe-nr { width: 26px; height: 26px; border-radius: 50%; background: rgba(214, 178, 94, .2); color: var(--gold-hell); font-weight: 800; font-size: 14px; display: grid; place-items: center; flex: none; }
+.hilfe-name { font-size: 18px; font-weight: 800; color: var(--text); }
+.hilfe-text { font-size: 14px; color: var(--text-3); margin: 2px 0 8px 36px; }
+.hilfe-karten { display: flex; gap: 5px; justify-content: center; }
+.hilfe-karten .karte { --b: min(54px, calc((100vw - 96px) / 5.3)); }
+
+/* ---------- Spielende ---------- */
+#sEnde { padding-bottom: 30px; }
+.ende-kopf { text-align: center; margin-top: 18px; }
+.ende-pokal { font-size: 64px; line-height: 1; filter: drop-shadow(0 6px 18px rgba(245, 200, 90, .45)); }
+.ende-titel { font-family: var(--titel); font-size: 15px; letter-spacing: .2em; text-transform: uppercase; color: var(--text-3); margin-top: 10px; }
+.ende-sieger { font-family: var(--titel); font-size: 34px; font-weight: 700; margin-top: 4px; line-height: 1.15; }
+.ende-platz { font-size: 17px; color: var(--text-2); margin-top: 6px; }
+.ende-liste { display: flex; flex-direction: column; gap: 8px; }
+.ende-zeile { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: rgba(255, 255, 255, .04); }
+.ende-zeile.ich { background: rgba(214, 178, 94, .14); box-shadow: inset 0 0 0 1px rgba(214, 178, 94, .4); }
+.ende-nr { width: 28px; font-weight: 800; font-size: 18px; color: var(--gold-hell); text-align: right; flex: none; }
+.ende-zeile .avatar { width: 34px; height: 34px; font-size: 17px; }
+.ende-mitte { min-width: 0; flex: 1; }
+.ende-name { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ende-info { font-size: 13px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ende-wert { font-weight: 800; font-size: 17px; color: var(--text); flex: none; }
+.ende-wert.minus { color: #ff9a9a; }
+.ende-fakten { margin-top: 12px; font-size: 14px; color: var(--text-3); display: flex; flex-direction: column; gap: 4px; }
+#knopfNeuesSpiel { margin-top: 16px; }
