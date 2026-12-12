@@ -1,0 +1,8 @@
+Vectorized Playing Cards (Chris Aguilar), Copyright 2011 Chris Aguilar.
+Lizenz: GNU LGPL 3.0 (https://www.gnu.org/licenses/lgpl-3.0.html)
+Projekt: http://sourceforge.net/projects/vector-cards/
+Bezogen über das npm-Paket "cardsJS" 1.1.1 (Richard Schneider, MIT), Ordner dist/cards.
+Nutzung im Pokertisch: Dateien unverändert als eigene Dateien einbinden, diesen Hinweis behalten.
+
+Änderung für Familien-Poker (12.12.2026): In jede Datei wurde nur ein viewBox-Attribut
+eingefügt, damit die Karten im Browser sauber skaliert werden. Die Zeichnungen sind unverändert.

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <link rel="icon" href="familienpoker.ico">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#06080d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>Familien-Poker</title>
+<link rel="stylesheet" href="css/grund.css">
+<link rel="stylesheet" href="css/handy.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- Beitreten -->
+  <section id="sBeitreten" class="seite versteckt">
+    <div class="beitreten-kopf">
+      <div class="logo-gross"><span class="farben">♠ ♥ ♦ ♣</span><span class="gold-text">Familien-Poker</span></div>
+      <div class="unter">Setz dich an den Tisch</div>
+    </div>
+    <form id="formBeitreten" class="karte-box" autocomplete="off">
+      <label for="eingabeName">Wie heißt du?</label>
+      <input id="eingabeName" maxlength="14" placeholder="Dein Name" autocapitalize="words" enterkeyhint="go">
+      <button class="knopf gross gold" type="submit" id="knopfBeitreten">Mitspielen</button>
+      <div class="fehler" id="fehlerBeitreten"></div>
+    </form>
+    <div class="beitreten-hinweis" id="hinweisLaeuft"></div>
+  </section>
+
+  <!-- Lobby -->
+  <section id="sLobby" class="seite versteckt">
+    <div class="lobby-kopf">
+      <div class="avatar gross" id="lAvatar"></div>
+      <div>
+        <div class="hallo">Hallo <span id="lName"></span>!</div>
+        <div class="unter" id="lUnter">Du sitzt am Tisch. Gleich geht's los.</div>
+      </div>
+    </div>
+    <div class="karte-box">
+      <div class="box-titel">Am Tisch</div>
+      <div class="spieler-liste" id="lListe"></div>
+    </div>
+    <div class="karte-box" id="lEinstellungen">
+      <div class="box-titel">Einstellungen <span class="leiter-tag">Du leitest das Spiel</span></div>
+      <div class="einst" data-einst="startChips"><div class="einst-titel">Startchips</div><div class="wahl" data-werte="500,1000,2000,5000,10000" data-text="500,1.000,2.000,5.000,10.000"></div></div>
+      <div class="einst" data-einst="sb"><div class="einst-titel">Blinds zu Beginn</div><div class="wahl" data-werte="1,5,10,25,50,100,200" data-text="1/2,5/10,10/20,25/50,50/100,100/200,200/400"></div></div>
+      <div class="einst" data-einst="stufenMinuten"><div class="einst-titel">Blinds steigen alle</div><div class="wahl" data-werte="0,10,15,20,30" data-text="nie,10 Min,15 Min,20 Min,30 Min"></div></div>
+      <div class="einst" data-einst="zeitlimit"><div class="einst-titel">Bedenkzeit pro Zug</div><div class="wahl" data-werte="0,30,60,90" data-text="ohne,30 s,60 s,90 s"></div></div>
+      <div class="einst" data-einst="nachkauf"><div class="einst-titel">Wer pleite ist, darf neu einsteigen</div><div class="wahl" data-werte="true,false" data-text="ja,nein"></div></div>
+      <button class="knopf gross gold" id="knopfStart">Spiel starten</button>
+      <div class="fehler" id="fehlerStart"></div>
+      <button class="knopf leise" id="knopfBot">+ Testspieler (Computer) dazu</button>
+    </div>
+    <div class="warte-hinweis" id="lWarte"></div>
+    <button class="knopf leise" id="knopfLobbyVerlassen">Tisch verlassen</button>
+  </section>
+
+  <!-- Spiel -->
+  <section id="sSpiel" class="seite versteckt">
+    <header class="kopf">
+      <div class="kopf-ich">
+        <div class="avatar" id="sAvatar"></div>
+        <div>
+          <div class="kopf-name" id="sName"></div>
+          <div class="kopf-chips"><span id="sChips">0</span></div>
+        </div>
+      </div>
+      <button class="menue-knopf" id="knopfMenue" aria-label="Menü"><span></span><span></span><span></span></button>
+    </header>
+
+    <div class="tischinfo">
+      <div class="ti-zeile">
+        <div class="ti-wert"><span class="ti-titel">Blinds</span><b id="sBlinds">–</b></div>
+        <div class="ti-wert"><span class="ti-titel">Pot</span><b id="sPot">0</b></div>
+        <div class="ti-wert"><span class="ti-titel">Dein Einsatz</span><b id="sEinsatz">0</b></div>
+      </div>
+      <div class="mini-board" id="sBoard"></div>
+    </div>
+
+    <div class="status" id="sStatus"><span id="sStatusText">Gleich geht's los</span></div>
+
+    <div class="hand-bereich" id="sHand">
+      <div class="hand-karten" id="sKarten"></div>
+      <div class="hand-hinweis" id="sHinweis">Gedrückt halten zum Ansehen</div>
+      <div class="hand-name" id="sHandName"></div>
+      <div class="rollen" id="sRollen"></div>
+    </div>
+
+    <div class="aktionen" id="sAktionen">
+      <button class="aktion-knopf fold" id="aFold"><span class="a-titel">Fold</span><span class="a-unter">aussteigen</span></button>
+      <button class="aktion-knopf check" id="aCheck"><span class="a-titel">Check</span><span class="a-unter" id="aCheckUnter">schieben</span></button>
+      <button class="aktion-knopf raise" id="aRaise"><span class="a-titel" id="aRaiseTitel">Raise</span><span class="a-unter" id="aRaiseUnter">erhöhen</span></button>
+    </div>
+    <div class="zeigen-box versteckt" id="sZeigenBox">
+      <div class="zeigen-wahl" id="zeigenWahl">
+        <button class="knopf gross nicht-zeigen-knopf" id="knopfNichtZeigen">Nicht zeigen</button>
+        <button class="knopf gross zeigen-knopf" id="knopfZeigen">Zeigen</button>
+      </div>
+      <div class="zeigen-uhr" id="sZeigenUhr"></div>
+    </div>
+    <div class="nachkauf versteckt" id="sNachkauf">
+      <div>Du hast keine Chips mehr.</div>
+      <button class="knopf gross gold" id="knopfNachkauf">Neu einsteigen</button>
+    </div>
+  </section>
+
+  <!-- Erhöhen -->
+  <div class="blatt-hinter versteckt" id="erhoehenHinter"></div>
+  <div class="blatt" id="blattErhoehen">
+    <div class="blatt-griff"></div>
+    <div class="blatt-titel" id="eTitel">Erhöhen auf</div>
+    <div class="betrag-gross" id="eBetrag">0</div>
+    <div class="betrag-info" id="eInfo"></div>
+    <div class="schnell" id="eSchnell">
+      <button data-teil="min">Min</button>
+      <button data-teil="0.5">½ Pot</button>
+      <button data-teil="0.75">¾ Pot</button>
+      <button data-teil="1">Pot</button>
+      <button data-teil="allin">All-in</button>
+    </div>
+    <div class="regler-zeile">
+      <button class="plusminus" id="eMinus">−</button>
+      <input type="range" id="eRegler" min="0" max="100" step="1">
+      <button class="plusminus" id="ePlus">+</button>
+    </div>
+    <div class="blatt-knoepfe">
+      <button class="knopf leise" id="eAbbrechen">Zurück</button>
+      <button class="knopf gross raise-farbe" id="eOk">Raise</button>
+    </div>
+  </div>
+
+  <!-- Menü -->
+  <div class="blatt-hinter versteckt" id="menueHinter"></div>
+  <div class="blatt" id="blattMenue">
+    <div class="blatt-griff"></div>
+    <div class="blatt-titel">Menü</div>
+    <div class="menue-liste">
+      <button class="menue-punkt" id="mAussetzen">Ab der nächsten Hand aussetzen</button>
+      <button class="menue-punkt" id="mTon">Ton aus</button>
+      <div id="mLeiter">
+        <div class="menue-gruppe">Spielleitung</div>
+        <button class="menue-punkt" id="mPause">Spiel pausieren</button>
+        <button class="menue-punkt" id="mQr">QR-Code groß am Fernseher zeigen</button>
+        <button class="menue-punkt" id="mStufe">Blinds jetzt erhöhen</button>
+        <div class="einst" data-einst="stufenMinuten"><div class="einst-titel">Blinds steigen alle</div><div class="wahl" data-werte="0,10,15,20,30" data-text="nie,10 Min,15 Min,20 Min,30 Min"></div></div>
+        <div class="einst" data-einst="zeitlimit"><div class="einst-titel">Bedenkzeit pro Zug</div><div class="wahl" data-werte="0,30,60,90" data-text="ohne,30 s,60 s,90 s"></div></div>
+        <div class="einst" data-einst="nachkauf"><div class="einst-titel">Neu einsteigen erlaubt</div><div class="wahl" data-werte="true,false" data-text="ja,nein"></div></div>
+        <div class="menue-gruppe">Spieler</div>
+        <div id="mSpieler"></div>
+        <button class="menue-punkt warnung" id="mNeu">Neues Spiel (alle Chips zurücksetzen)</button>
+      </div>
+      <button class="menue-punkt warnung" id="mVerlassen">Tisch verlassen</button>
+    </div>
+    <button class="knopf leise" id="mZu">Schließen</button>
+  </div>
+
+  <div class="dran-rahmen" id="dranRahmen"></div>
+  <div class="toast" id="toast"></div>
+  <div class="verbindung-weg versteckt" id="verbindungWeg">Verbindung zum Tisch wird gesucht …</div>
+</div>
+
+<script src="js/ton.js"></script>
+<script src="js/fremd/nacl-fast.min.js"></script>
+<script src="js/funk.js"></script>
+<script>
+  // Fernseher-App als Gehirn: Raum steht im Link hinter dem #
+  (function () { var r = window.Funk && Funk.raumAusHash(location.hash); if (r) window.FunkHandy = Funk.handy(r); })();
+</script>
+<script src="js/gemeinsam.js"></script>
+<script src="js/handy.js"></script>
+</body>
+</html>
