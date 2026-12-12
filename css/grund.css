@@ -147,3 +147,11 @@ button { font-family: inherit; }
   background: linear-gradient(180deg, var(--gold-hell), var(--gold) 55%, var(--gold-dunkel));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
+
+/* Die Seite hat schon ein eigenes dunkles Aussehen. Browser mit Dunkelmodus
+   (z. B. Samsung Internet) sollen deshalb nichts umfärben. */
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; }
+  html, body { background-color: #06080d; color: #f3efe6; }
+  .karte .vorne { background: #fbf8f1; }
+}
