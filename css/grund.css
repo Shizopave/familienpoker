@@ -10,6 +10,7 @@
 @font-face { font-family: 'Cinzel'; src: url('../schriften/cinzel-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 
 :root {
+  color-scheme: dark;
   /* Raum und Tisch */
   --raum: #06080d;
   --raum-2: #0d131d;
@@ -87,10 +88,10 @@ button { font-family: inherit; }
   border-radius: calc(var(--b) * .045);
   border: calc(var(--b) * .012) solid rgba(245, 220, 149, .75);
   background:
-    radial-gradient(circle at 50% 50%, rgba(245, 220, 149, .9) 0 calc(var(--b) * .07), transparent calc(var(--b) * .075)),
-    radial-gradient(circle at 50% 50%, transparent calc(var(--b) * .13), rgba(245, 220, 149, .55) calc(var(--b) * .135) calc(var(--b) * .145), transparent calc(var(--b) * .15)),
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, .07) 0 2px, transparent 2px 9px),
-    repeating-linear-gradient(-45deg, rgba(255, 255, 255, .07) 0 2px, transparent 2px 9px);
+    radial-gradient(circle at 50% 50%, rgba(245, 220, 149, .9) 0, rgba(245, 220, 149, .9) calc(var(--b) * .07), transparent calc(var(--b) * .075)),
+    radial-gradient(circle at 50% 50%, transparent calc(var(--b) * .13), rgba(245, 220, 149, .55) calc(var(--b) * .135), rgba(245, 220, 149, .55) calc(var(--b) * .145), transparent calc(var(--b) * .15)),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .07) 0, rgba(255, 255, 255, .07) 2px, transparent 2px, transparent 9px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, .07) 0, rgba(255, 255, 255, .07) 2px, transparent 2px, transparent 9px);
 }
 .karte.leer .seite { visibility: hidden; }
 .karte.platz::before {
@@ -109,14 +110,17 @@ button { font-family: inherit; }
   position: absolute; left: 0; bottom: calc(var(--i) * var(--chip-hoehe, 4px));
   width: var(--chip, 30px); height: var(--chip, 30px);
   border-radius: 50%;
+  /* Ersatz für ältere Browser (z. B. Samsung-TV): ohne Kegel-Verlauf */
   background:
-    radial-gradient(circle, var(--c-innen) 0 31%, rgba(255, 255, 255, .85) 32% 35%, transparent 36%),
-    repeating-conic-gradient(from 8deg, var(--c-rand) 0 22.5deg, #f4f0e6 22.5deg 30deg, var(--c-rand) 30deg 45deg),
+    radial-gradient(circle, var(--c-innen) 0, var(--c-innen) 31%, rgba(255, 255, 255, .85) 32%, rgba(255, 255, 255, .85) 35%, transparent 36%),
+    radial-gradient(circle, transparent 0, transparent 62%, rgba(244, 240, 230, .5) 63%, rgba(244, 240, 230, .5) 70%, transparent 71%),
     var(--c-rand);
   box-shadow: 0 2px 0 var(--c-schatten), 0 3px 4px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(0, 0, 0, .25);
 }
 .c-1 { --c-rand: #e9e6df; --c-innen: #d4d0c6; --c-schatten: #9d998f; }
-.c-1.chip { background: radial-gradient(circle, #cfcbc0 0 31%, rgba(60, 90, 160, .9) 32% 35%, transparent 36%), repeating-conic-gradient(from 8deg, #ebe8e1 0 22.5deg, #3c5aa0 22.5deg 30deg, #ebe8e1 30deg 45deg); }
+.c-1.chip {
+  background: radial-gradient(circle, #cfcbc0 0, #cfcbc0 31%, rgba(60, 90, 160, .9) 32%, rgba(60, 90, 160, .9) 35%, transparent 36%), radial-gradient(circle, transparent 0, transparent 62%, #3c5aa0 63%, #3c5aa0 70%, transparent 71%), #ebe8e1;
+}
 .c-5 { --c-rand: #c8202f; --c-innen: #a5121f; --c-schatten: #6e0a14; }
 .c-25 { --c-rand: #1f8a4c; --c-innen: #156b39; --c-schatten: #0b4022; }
 .c-100 { --c-rand: #22252b; --c-innen: #121417; --c-schatten: #000; }
@@ -124,6 +128,18 @@ button { font-family: inherit; }
 .c-1000 { --c-rand: #e2b52f; --c-innen: #c4951b; --c-schatten: #7c5c0b; }
 .c-5000 { --c-rand: #e0702a; --c-innen: #b85718; --c-schatten: #6e3209; }
 .c-10000 { --c-rand: #2a9bd6; --c-innen: #1c79ab; --c-schatten: #0c4565; }
+
+@supports (background: repeating-conic-gradient(red 0deg, blue 45deg)) {
+  .chip {
+    background:
+      radial-gradient(circle, var(--c-innen) 0, var(--c-innen) 31%, rgba(255, 255, 255, .85) 32%, rgba(255, 255, 255, .85) 35%, transparent 36%),
+      repeating-conic-gradient(from 8deg, var(--c-rand) 0deg, var(--c-rand) 22.5deg, #f4f0e6 22.5deg, #f4f0e6 30deg, var(--c-rand) 30deg, var(--c-rand) 45deg),
+      var(--c-rand);
+  }
+  .c-1.chip {
+  background: radial-gradient(circle, #cfcbc0 0, #cfcbc0 31%, rgba(60, 90, 160, .9) 32%, rgba(60, 90, 160, .9) 35%, transparent 36%), repeating-conic-gradient(from 8deg, #ebe8e1 0deg, #ebe8e1 22.5deg, #3c5aa0 22.5deg, #3c5aa0 30deg, #ebe8e1 30deg, #ebe8e1 45deg);
+  }
+}
 
 /* ---------- Kleinigkeiten ---------- */
 .versteckt { display: none !important; }
