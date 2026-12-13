@@ -703,5 +703,65 @@
 
   P.vorladen();
   zeigeSeite(token ? 'sLobby' : 'sBeitreten');
+
+  /* ---------- Als App installieren ---------- */
+  var installEreignis = null;
+  var istApp = !!((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone);
+  var ua = navigator.userAgent;
+  function appHinweisText() {
+    if (/iPhone|iPad|iPod/.test(ua)) return 'Tippe unten auf „Teilen“ (Viereck mit Pfeil) und dann auf „Zum Home-Bildschirm“.';
+    if (/SamsungBrowser/.test(ua)) return 'Tippe unten rechts auf ☰ und dann auf „Seite hinzufügen zu“ → „Startbildschirm“. Oder oben in der Adresszeile auf das App-Symbol.';
+    return 'Tippe oben rechts auf ⋮ und dann auf „App installieren“ oder „Zum Startbildschirm hinzufügen“.';
+  }
+  function zeigeAppKnoepfe() {
+    var zeigen = !!window.FP_APP && !istApp;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-app-box]'), function (b) { b.classList.toggle('versteckt', !zeigen); });
+    $('mApp').classList.toggle('versteckt', !zeigen);
+  }
+  function installiere(hinweisBox) {
+    if (installEreignis) {
+      installEreignis.prompt();
+      installEreignis.userChoice.then(function () { installEreignis = null; }).catch(function () {});
+      return;
+    }
+    if (hinweisBox) { hinweisBox.textContent = appHinweisText(); hinweisBox.classList.add('da'); }
+    else toast(appHinweisText());
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEreignis = e; zeigeAppKnoepfe(); });
+  window.addEventListener('appinstalled', function () { installEreignis = null; toast('Fertig! Die Poker-App ist jetzt auf deinem Startbildschirm.'); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-app-box]'), function (b) {
+    b.querySelector('[data-app-knopf]').addEventListener('click', function () { installiere(b.querySelector('[data-app-hinweis]')); });
+  });
+  $('mApp').addEventListener('click', function () { schliesseMenue(); installiere(null); });
+  zeigeAppKnoepfe();
+  if (window.FP_APP && 'serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+  if (window.FP_APP && !window.FunkHandy) {
+    $('hinweisLaeuft').textContent = 'Scanne einmal den QR-Code am Fernseher. Danach merkt sich die App den Tisch.';
+  }
+
+  /* ---------- Zurück-Knopf: nicht aus dem Spiel fliegen ---------- */
+  // Wir legen zwei Schritte in den Verlauf. „Zurück“ schließt dann nur offene Fenster oder öffnet das Menü.
+  var puffer = 0;
+  function fuellePuffer() {
+    if (!history.pushState) return;
+    while (puffer < 2) { history.pushState({ fpPoker: puffer + 1 }, '', location.href); puffer++; }
+  }
+  document.addEventListener('pointerdown', fuellePuffer, true);
+  document.addEventListener('keydown', fuellePuffer, true);
+  window.addEventListener('popstate', function () {
+    if (puffer > 0) puffer--;
+    if ($('blattHilfe').classList.contains('offen')) schliesseHilfe();
+    else if ($('blattErhoehen').classList.contains('offen')) schliesseErhoehen();
+    else if ($('blattMenue').classList.contains('offen')) schliesseMenue();
+    else if (!$('emojiLeiste').classList.contains('versteckt')) emojiZu();
+    else if (d && d.ich) oeffneMenue();
+  });
+  // Sicherheitsnetz im Browser: vor dem Schließen der Seite während des Spiels nachfragen
+  window.addEventListener('beforeunload', function (e) {
+    if (d && d.ich && d.phase === 'spiel' && !istApp) { e.preventDefault(); e.returnValue = ''; return ''; }
+  });
+
   window.PokerHandy = { zustand: function () { return d; } };
 })();

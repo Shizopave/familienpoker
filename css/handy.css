@@ -309,3 +309,9 @@ section.seite {
 .emoji-klein img { width: 32px; height: 32px; display: block; }
 .emoji-klein.weg { opacity: 0; transform: translateY(-8px); }
 @keyframes emojiRein { from { opacity: 0; transform: translateY(-10px) scale(.8); } to { opacity: 1; transform: none; } }
+
+/* App installieren */
+.app-box { margin: 16px auto 0; max-width: 420px; text-align: center; }
+.app-box .knopf { width: 100%; }
+.app-hinweis { display: none; margin-top: 10px; font-size: 15px; line-height: 1.45; color: var(--text-2); background: rgba(255, 255, 255, .06); border-radius: 12px; padding: 10px 12px; }
+.app-hinweis.da { display: block; }
