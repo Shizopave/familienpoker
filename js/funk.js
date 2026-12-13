@@ -158,7 +158,7 @@
       } else if (m.t === 'hallo') {
         var war = h.neu; h.neu = false;
         pruefeVerbunden();
-        if (war || m.bitte) an(m.cid, { t: 'd', d: steuerung.ansicht('handy', h.token) });
+        if (war || m.bitte) { h.zuletztGesendet = null; an(m.cid, { t: 'd', d: steuerung.ansicht('handy', h.token) }); }
       }
     }
     function pruefeVerbunden() {
@@ -176,8 +176,19 @@
       setTimeout(function () {
         geplant = false;
         var jetzt = Date.now();
-        for (var cid in handys) if (jetzt - handys[cid].zuletzt < 60000) an(cid, { t: 'd', d: steuerung.ansicht('handy', handys[cid].token) });
-      }, 40);
+        for (var cid in handys) {
+          var h = handys[cid];
+          if (jetzt - h.zuletzt >= 60000) continue;
+          var d = steuerung.ansicht('handy', h.token);
+          // Unverändert? Dann nicht neu verschlüsseln und senden (spart Rechenzeit im Fernseher)
+          var st = d.serverZeit; d.serverZeit = 0;
+          var j = JSON.stringify(d);
+          d.serverZeit = st;
+          if (j === h.zuletztGesendet) continue;
+          h.zuletztGesendet = j;
+          an(cid, { t: 'd', d: d });
+        }
+      }, 120);
     }
     setInterval(pruefeVerbunden, 2000);
     mqtt.abonniere(basis + 'tv');

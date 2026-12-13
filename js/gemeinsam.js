@@ -61,6 +61,14 @@
   var FARBNAME = { S: 'Pik', H: 'Herz', D: 'Karo', C: 'Kreuz' };
 
   /* Karte: Vorder- und Rückseite, umdrehbar mit Klasse "offen" */
+  // Fernseher: fertige PNG-Bilder statt SVG (viel weniger Arbeit beim Malen)
+  var kartenPng = false;
+  function kartenBild(k) { return kartenPng ? 'karten/P/' + k + '.png' : 'karten/A/' + k + '.svg'; }
+  function nutzePngKarten() {
+    kartenPng = true;
+    try { document.documentElement.classList.add('karten-png'); } catch (e) { /* egal */ }
+  }
+  var vorrat = [];
   function karte(k, offen) {
     var e = el('div', 'karte' + (offen ? ' offen' : ''));
     var innen = el('div', 'innen');
@@ -82,13 +90,15 @@
       var img = new Image();
       img.alt = k;
       img.draggable = false;
-      img.src = 'karten/A/' + k + '.svg';
+      img.src = kartenBild(k);
       vorne.appendChild(img);
     }
   }
   function vorladen() {
     var r = 'AKQJT98765432', f = 'SHDC';
-    for (var i = 0; i < 13; i++) for (var j = 0; j < 4; j++) { var im = new Image(); im.src = 'karten/A/' + r[i] + f[j] + '.svg'; }
+    // Bilder behalten, damit sie fertig entpackt im Speicher bleiben
+    for (var i = 0; i < 13; i++) for (var j = 0; j < 4; j++) { var im = new Image(); im.src = kartenBild(r[i] + f[j]); vorrat.push(im); }
+    if (kartenPng) { var rk = new Image(); rk.src = 'karten/P/ruecken.png'; vorrat.push(rk); }
   }
 
   /* Chips: Stapel aus echten Werten (größter Wert zuerst) */
@@ -154,7 +164,7 @@
   }
 
   root.Poker = {
-    verbinde: verbinde, sende: sende, el: el, zahl: zahl, karte: karte, setzeKarte: setzeKarte, vorladen: vorladen,
+    verbinde: verbinde, sende: sende, el: el, zahl: zahl, karte: karte, setzeKarte: setzeKarte, vorladen: vorladen, nutzePngKarten: nutzePngKarten,
     chips: chips, zerlege: zerlege, aktionText: aktionText, uhr: uhr, mitte: mitte, FARBNAME: FARBNAME
   };
 })(window);
