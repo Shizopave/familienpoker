@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
 <title>Poker · Texas Hold'em</title>
-<link rel="stylesheet" href="css/grund.css?v=mxlusr7b">
-<link rel="stylesheet" href="css/handy.css?v=mxlusr7b">
+<link rel="stylesheet" href="css/grund.css?v=mxlvbpiv">
+<link rel="stylesheet" href="css/handy.css?v=mxlvbpiv">
 </head>
 <body>
 <div id="app">
@@ -105,7 +105,7 @@
       </div>
     </div>
 
-    <div class="status" id="sStatus"><span id="sStatusText">Gleich geht's los</span></div>
+    <div class="status" id="sStatus"><span id="sStatusText">Gleich geht's los</span><button class="antreiben versteckt" type="button" id="knopfAntreiben">📣 Beeil dich!</button></div>
 
     <div class="hand-bereich" id="sHand">
       <div class="hand-karten" id="sKarten"></div>
@@ -220,13 +220,14 @@
   <div class="dran-rahmen" id="dranRahmen"></div>
   <div class="toast" id="toast"></div>
   <div class="emoji-anzeige" id="emojiAnzeige"></div>
+  <div class="antreiben-voll" id="antreibenVoll"><div class="av-text">DU BIST DRAN!</div><div class="av-wer" id="antreibenWer"></div></div>
   <div class="verbindung-weg versteckt" id="verbindungWeg">Verbindung zum Tisch wird gesucht …</div>
 </div>
 
 <script>window.FP_APP = true;</script>
-<script src="js/ton.js?v=mxlusr7b"></script>
-<script src="js/fremd/nacl-fast.min.js?v=mxlusr7b"></script>
-<script src="js/funk.js?v=mxlusr7b"></script>
+<script src="js/ton.js?v=mxlvbpiv"></script>
+<script src="js/fremd/nacl-fast.min.js?v=mxlvbpiv"></script>
+<script src="js/funk.js?v=mxlvbpiv"></script>
 <script>
   // Fernseher-App als Gehirn: Raum steht im Link hinter dem #.
   // Die installierte App merkt sich den Tisch vom letzten Scannen, damit man nicht neu scannen muss.
@@ -243,9 +244,9 @@
     if (window.FP_APP && !ios) { var l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l); }
   })();
 </script>
-<script src="js/gemeinsam.js?v=mxlusr7b"></script>
-<script src="js/auswertung.js?v=mxlusr7b"></script>
-<script src="js/chancen.js?v=mxlusr7b"></script>
-<script src="js/handy.js?v=mxlusr7b"></script>
+<script src="js/gemeinsam.js?v=mxlvbpiv"></script>
+<script src="js/auswertung.js?v=mxlvbpiv"></script>
+<script src="js/chancen.js?v=mxlvbpiv"></script>
+<script src="js/handy.js?v=mxlvbpiv"></script>
 </body>
 </html>

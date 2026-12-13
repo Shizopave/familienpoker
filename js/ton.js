@@ -79,6 +79,11 @@
     }),
     fold: sicher(function () { zisch(ctx.currentTime, 0.28, 2600, 500, 0.3); }),
     dran: sicher(function () { var t = ctx.currentTime; klang(t, 880, 0.35, 0.1, 'sine'); klang(t, 1760, 0.2, 0.03, 'sine'); }),
+    /* Antreiben: drei laute Pieptöne „Du bist dran!“ */
+    antreiben: sicher(function () {
+      var t = ctx.currentTime;
+      for (var i = 0; i < 3; i++) { klang(t + i * 0.16, 1046.5, 0.11, 0.2, 'square'); klang(t + i * 0.16, 1568, 0.09, 0.08, 'triangle'); }
+    }),
     falsch: sicher(function () { klang(ctx.currentTime, 150, 0.14, 0.14, 'square'); }),
     stufe: sicher(function () { var t = ctx.currentTime; klang(t, 659, 0.5, 0.14, 'sine'); klang(t + 0.22, 880, 0.7, 0.14, 'sine'); }),
     gewinn: sicher(function () {

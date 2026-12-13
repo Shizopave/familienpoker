@@ -524,6 +524,10 @@
     else if (!h) text = 'Warten auf weitere Spieler';
     $('sStatusText').textContent = text;
     st.className = 'status ' + klasse;
+    // Andere antreiben: nur wenn jemand anderes gerade dran ist
+    var kannAntreiben = !!(h && !h.ergebnis && !h.durchlauf && h.dran !== null && h.dran !== undefined && h.dran !== ich.sitz && d.sitze[h.dran] && !d.sitze[h.dran].bot);
+    $('knopfAntreiben').classList.toggle('versteckt', !kannAntreiben);
+    if (kannAntreiben) $('knopfAntreiben').textContent = '📣 ' + d.sitze[h.dran].name + ', beeil dich!';
 
     zeichneAktionen();
     if (er && !m) schliesseErhoehen();
@@ -600,13 +604,36 @@
     var max = liste.length ? liste[liste.length - 1].id : 0;
     if (letzteEv === null || max < letzteEv) { letzteEv = max; return; }
     liste.forEach(function (e) {
-      if (e.id <= letzteEv || e.typ !== 'emoji') return;
+      if (e.id <= letzteEv) return;
+      if (e.typ === 'antreiben') {
+        if (d.ich && e.an === d.ich.sitz && d.hand && d.hand.dran === d.ich.sitz) zeigeAntreiben(d.sitze[e.sitz] ? d.sitze[e.sitz].name : '');
+        return;
+      }
+      if (e.typ !== 'emoji') return;
       if (d.ich && e.sitz === d.ich.sitz) return;
       var s = d.sitze[e.sitz];
       zeigeEmojiKlein(e.e, s ? s.name : '');
     });
     letzteEv = max;
   }
+  /* ---------- Antreiben ---------- */
+  var antreibenZeit = null;
+  function zeigeAntreiben(wer) {
+    var v = $('antreibenVoll');
+    $('antreibenWer').textContent = wer ? '📣 ' + wer + ' drängelt!' : '';
+    v.classList.remove('an'); void v.offsetWidth; v.classList.add('an');
+    clearTimeout(antreibenZeit);
+    antreibenZeit = setTimeout(function () { v.classList.remove('an'); }, 1900);
+    Ton.antreiben();
+    try { if (navigator.vibrate) navigator.vibrate([250, 80, 250, 80, 250]); } catch (e) { /* iPhone kann das nicht */ }
+  }
+  $('knopfAntreiben').addEventListener('click', function () {
+    var k = this;
+    Ton.wecken();
+    k.classList.add('gedrueckt'); setTimeout(function () { k.classList.remove('gedrueckt'); }, 150);
+    try { if (navigator.vibrate) navigator.vibrate(20); } catch (e) { /* egal */ }
+    P.sende('/api/antreiben', { token: token }).then(function () {});
+  });
   var EMOJI_OK = { lachen: 1, schreck: 1, klatschen: 1, cool: 1, denken: 1, weinen: 1 };
   function zeigeEmojiKlein(name, wer) {
     if (!EMOJI_OK[name]) return;
