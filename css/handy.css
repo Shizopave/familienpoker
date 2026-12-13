@@ -258,11 +258,11 @@ section.seite {
 .emoji-knopf img { width: 28px; height: 28px; display: block; }
 .emoji-leiste {
   position: absolute; z-index: 40; right: 14px; top: 76px;
-  display: grid; grid-template-columns: repeat(3, 64px); gap: 8px; padding: 10px;
+  display: grid; grid-template-columns: repeat(4, 60px); gap: 7px; padding: 10px;
   background: #1a2130; border: 1px solid rgba(214, 178, 94, .35); border-radius: 20px;
   box-shadow: 0 14px 40px rgba(0, 0, 0, .6);
 }
-.emoji-leiste button { appearance: none; border: 0; background: rgba(255, 255, 255, .06); border-radius: 16px; width: 64px; height: 64px; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.emoji-leiste button { appearance: none; border: 0; background: rgba(255, 255, 255, .06); border-radius: 16px; width: 60px; height: 60px; display: grid; place-items: center; cursor: pointer; padding: 0; }
 .emoji-leiste button:active { transform: scale(.9); background: rgba(255, 255, 255, .14); }
 .emoji-leiste img { width: 40px; height: 40px; display: block; }
 #sSpiel { position: relative; }
@@ -307,7 +307,8 @@ section.seite {
   font-size: 15px; font-weight: 700; color: var(--text);
   animation: emojiRein .35s cubic-bezier(.2, .9, .3, 1.3) both; transition: opacity .4s, transform .4s;
 }
-.emoji-klein img { width: 32px; height: 32px; display: block; }
+.emoji-klein img { width: 42px; height: 42px; display: block; animation: emojiHuepf .45s ease-in-out .2s 2; }
+@keyframes emojiHuepf { 0%, 100% { transform: none; } 50% { transform: translateY(-6px) rotate(-8deg) scale(1.12); } }
 .emoji-klein.weg { opacity: 0; transform: translateY(-8px); }
 @keyframes emojiRein { from { opacity: 0; transform: translateY(-10px) scale(.8); } to { opacity: 1; transform: none; } }
 
@@ -341,3 +342,36 @@ section.seite {
   from { opacity: 1; background: rgba(200, 30, 20, .55); }
   to { opacity: .85; background: rgba(255, 170, 0, .35); }
 }
+
+/* Werfen */
+.wurf-dinge { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0 12px; }
+.wurf-dinge button, .wurf-ziele button { appearance: none; border: 0; background: rgba(255, 255, 255, .07); border-radius: 16px; color: var(--text); font: inherit; cursor: pointer; }
+.wurf-dinge button { display: flex; flex-direction: column; align-items: center; padding: 10px 2px 8px; }
+.wurf-dinge button:active, .wurf-ziele button:active { transform: scale(.94); background: rgba(255, 255, 255, .15); }
+.wurf-dinge img { width: 46px; height: 46px; display: block; }
+.wurf-dinge span { margin-top: 5px; font-size: 12px; font-weight: 700; color: var(--text-2); }
+.wurf-ziele { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 12px; }
+.wurf-ziele button { padding: 14px 10px; font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+.wurf-ziele .punkt { width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 15px; color: #10131a; }
+.rache-knopf {
+  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 118px); transform: translateX(-50%); z-index: 45;
+  padding: 12px 22px; border-radius: 999px; border: 2px solid #fff; font: inherit; font-size: 18px; font-weight: 900; color: #fff;
+  background: linear-gradient(180deg, #d22b2b, #7a0f0f); box-shadow: 0 8px 24px rgba(0, 0, 0, .6), 0 0 24px rgba(255, 60, 60, .6);
+  white-space: nowrap; animation: racheWippen 1.2s ease-in-out infinite;
+}
+@keyframes racheWippen { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.07); } }
+.treffer-voll { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 72; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; visibility: hidden; }
+.treffer-voll.an { visibility: visible; animation: trefferAn 1.8s ease-out both; }
+.tv-fleck { position: absolute; left: 50%; top: 45%; width: 120vw; height: 120vw; margin: -60vw 0 0 -60vw; border-radius: 46% 54% 40% 60% / 55% 45% 55% 45%;
+  background: radial-gradient(circle at 30% 30%, var(--k1) 0, var(--k1) 16%, transparent 17%), radial-gradient(circle at 72% 70%, var(--k1) 0, var(--k1) 14%, transparent 15%), radial-gradient(circle, var(--k1) 0, var(--k2) 45%, transparent 62%); }
+#trefferBild { position: relative; width: 40vw; height: 40vw; max-width: 220px; max-height: 220px; transform: rotate(-12deg); }
+.tv-text { position: relative; margin-top: 14px; font-size: 26px; font-weight: 900; color: #fff; text-shadow: 0 3px 8px rgba(0, 0, 0, .9); }
+.treffer-voll.gross .tv-text { font-size: 34px; color: #ffdddd; }
+@keyframes trefferAn { 0% { opacity: 0; transform: scale(1.6); } 8% { opacity: 1; transform: scale(.95); } 14% { transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; } }
+.k-tomate { --k1: rgba(220, 30, 20, .9); --k2: rgba(170, 10, 10, .7); }
+.k-torte { --k1: rgba(255, 245, 225, .95); --k2: rgba(240, 215, 170, .8); }
+.k-ei { --k1: rgba(255, 200, 40, .9); --k2: rgba(255, 255, 240, .75); }
+.k-wasser { --k1: rgba(90, 170, 255, .6); --k2: rgba(40, 120, 230, .45); }
+.k-schnee { --k1: rgba(255, 255, 255, .9); --k2: rgba(210, 230, 255, .7); }
+.k-kacke { --k1: rgba(120, 70, 30, .92); --k2: rgba(80, 45, 15, .8); }
+.k-fisch, .k-schlappe { --k1: rgba(255, 255, 255, 0); --k2: rgba(255, 220, 120, .3); }

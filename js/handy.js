@@ -525,7 +525,7 @@
     $('sStatusText').textContent = text;
     st.className = 'status ' + klasse;
     // Andere antreiben: nur wenn jemand anderes gerade dran ist
-    var kannAntreiben = !!(h && !h.ergebnis && !h.durchlauf && h.dran !== null && h.dran !== undefined && h.dran !== ich.sitz && d.sitze[h.dran] && !d.sitze[h.dran].bot);
+    var kannAntreiben = !!(d.einst.spass !== false && h && !h.ergebnis && !h.durchlauf && h.dran !== null && h.dran !== undefined && h.dran !== ich.sitz && d.sitze[h.dran] && !d.sitze[h.dran].bot);
     $('knopfAntreiben').classList.toggle('versteckt', !kannAntreiben);
     if (kannAntreiben) $('knopfAntreiben').textContent = '📣 ' + d.sitze[h.dran].name + ', beeil dich!';
 
@@ -559,6 +559,10 @@
     d = neu;
     empfangen = Date.now();
     pruefeEmojis();
+    var spassAn = !(d.einst && d.einst.spass === false);
+    $('knopfEmoji').classList.toggle('versteckt', !spassAn);
+    if (!spassAn) $('emojiLeiste').classList.add('versteckt');
+    zeichneSpass();
     if (token && !d.ich) {
       // Token ist nicht mehr gültig (z. B. neu gestartet oder rausgeworfen)
       token = null;
@@ -605,6 +609,12 @@
     if (letzteEv === null || max < letzteEv) { letzteEv = max; return; }
     liste.forEach(function (e) {
       if (e.id <= letzteEv) return;
+      if (e.typ === 'wurf') {
+        var wer = d.sitze[e.sitz] ? d.sitze[e.sitz].name : '';
+        if (d.ich && e.an === d.ich.sitz) zeigeTreffer(e.ding, wer, e.gross);
+        else if (WURF_NAME[e.ding]) zeigeEmojiKlein(null, wer + ' → ' + (d.sitze[e.an] ? d.sitze[e.an].name : ''), 'wurf/' + e.ding + '.svg');
+        return;
+      }
       if (e.typ === 'antreiben') {
         if (d.ich && e.an === d.ich.sitz && d.hand && d.hand.dran === d.ich.sitz) zeigeAntreiben(d.sitze[e.sitz] ? d.sitze[e.sitz].name : '');
         return;
@@ -616,6 +626,72 @@
     });
     letzteEv = max;
   }
+  /* ---------- Werfen und Rache ---------- */
+  var WURF_NAME = { tomate: 'Tomate', torte: 'Torte', ei: 'Ei', wasser: 'Wasserbombe', schnee: 'Schneeball', fisch: 'Fisch', schlappe: 'Schlappe', kacke: 'Häufchen' };
+  var wurfModus = 'wurf', wurfDing = null;
+  function oeffneWurf(modus) {
+    wurfModus = modus; wurfDing = null;
+    $('wurfTitel').textContent = modus === 'rache' ? 'Womit nimmst du Rache?' : 'Was willst du werfen?';
+    $('wurfDinge').classList.remove('versteckt');
+    $('wurfZiele').classList.add('versteckt');
+    $('wurfHinter').classList.remove('versteckt'); $('blattWurf').classList.add('offen');
+    emojiZu();
+  }
+  function schliesseWurf() { $('wurfHinter').classList.add('versteckt'); $('blattWurf').classList.remove('offen'); }
+  function sendeWurf(an) {
+    var was = wurfModus === 'rache' ? '/api/rache' : '/api/wurf';
+    schliesseWurf();
+    try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) { /* egal */ }
+    P.sende(was, { token: token, an: an, ding: wurfDing }).then(function (r) {
+      if (r && !r.ok && r.grund === 'zuSchnell') toast('Kurz verschnaufen, gleich kannst du wieder werfen.');
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#wurfDinge button'), function (b) {
+    b.addEventListener('click', function () {
+      Ton.wecken();
+      wurfDing = b.dataset.ding;
+      if (wurfModus === 'rache') { sendeWurf(null); return; }
+      var box = $('wurfZiele');
+      box.innerHTML = '';
+      d.sitze.forEach(function (s, i) {
+        if (!s || i === d.ich.sitz) return;
+        var k = el('button', '');
+        var p = el('span', 'punkt', (s.name[0] || '?').toUpperCase()); p.style.background = s.farbe;
+        k.appendChild(p); k.appendChild(el('span', '', s.name));
+        k.addEventListener('click', function () { sendeWurf(i); });
+        box.appendChild(k);
+      });
+      $('wurfTitel').textContent = 'Auf wen?';
+      $('wurfDinge').classList.add('versteckt');
+      box.classList.remove('versteckt');
+    });
+  });
+  $('knopfWurf').addEventListener('click', function () { oeffneWurf('wurf'); });
+  $('knopfRache').addEventListener('click', function () { oeffneWurf('rache'); });
+  $('wurfZu').addEventListener('click', schliesseWurf);
+  $('wurfHinter').addEventListener('click', schliesseWurf);
+  var trefferZeit = null;
+  function zeigeTreffer(ding, wer, gross) {
+    var v = $('trefferVoll');
+    $('trefferFleck').className = 'tv-fleck k-' + ding;
+    $('trefferBild').src = 'wurf/' + ding + '.svg';
+    $('trefferText').textContent = (gross ? 'RACHE von ' : 'Volltreffer von ') + wer + '!';
+    v.classList.toggle('gross', !!gross);
+    v.classList.remove('an'); void v.offsetWidth; v.classList.add('an');
+    clearTimeout(trefferZeit);
+    trefferZeit = setTimeout(function () { v.classList.remove('an'); }, 1850);
+    try { if (navigator.vibrate) navigator.vibrate(gross ? [300, 60, 300] : [160, 40, 80]); } catch (e) { /* iPhone kann das nicht */ }
+    Ton.treffer(ding, gross);
+  }
+  function zeichneSpass() {
+    var an = !(d.einst && d.einst.spass === false) && d.phase === 'spiel' && d.ich;
+    $('knopfWurf').classList.toggle('versteckt', !an);
+    var r = an && d.ich.rache;
+    $('knopfRache').classList.toggle('versteckt', !r);
+    if (r) $('knopfRache').textContent = '😈 Rache an ' + r.name + '!';
+    if (!an && $('blattWurf').classList.contains('offen')) schliesseWurf();
+  }
+
   /* ---------- Antreiben ---------- */
   var antreibenZeit = null;
   function zeigeAntreiben(wer) {
@@ -634,13 +710,13 @@
     try { if (navigator.vibrate) navigator.vibrate(20); } catch (e) { /* egal */ }
     P.sende('/api/antreiben', { token: token }).then(function () {});
   });
-  var EMOJI_OK = { lachen: 1, schreck: 1, klatschen: 1, cool: 1, denken: 1, weinen: 1 };
-  function zeigeEmojiKlein(name, wer) {
-    if (!EMOJI_OK[name]) return;
+  var EMOJI_OK = {lachen: 1, schreck: 1, klatschen: 1, cool: 1, denken: 1, weinen: 1, clown: 1, huhn: 1, kacke: 1, feuer: 1, affe: 1, geld: 1, schlafen: 1, augen: 1, party: 1, finger: 1 };
+  function zeigeEmojiKlein(name, wer, bild) {
+    if (!bild && !EMOJI_OK[name]) return;
     var box = $('emojiAnzeige');
     var b = el('div', 'emoji-klein');
     var img = document.createElement('img');
-    img.src = 'emoji/' + name + '.svg';
+    img.src = bild || ('emoji/' + name + '.svg');
     img.alt = '';
     b.appendChild(img);
     b.appendChild(el('span', '', wer));
@@ -779,7 +855,8 @@
   document.addEventListener('keydown', fuellePuffer, true);
   window.addEventListener('popstate', function () {
     if (puffer > 0) puffer--;
-    if ($('blattHilfe').classList.contains('offen')) schliesseHilfe();
+    if ($('blattWurf').classList.contains('offen')) schliesseWurf();
+    else if ($('blattHilfe').classList.contains('offen')) schliesseHilfe();
     else if ($('blattErhoehen').classList.contains('offen')) schliesseErhoehen();
     else if ($('blattMenue').classList.contains('offen')) schliesseMenue();
     else if (!$('emojiLeiste').classList.contains('versteckt')) emojiZu();

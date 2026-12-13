@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
 <title>Poker · Texas Hold'em</title>
-<link rel="stylesheet" href="css/grund.css?v=mxlvbpiv">
-<link rel="stylesheet" href="css/handy.css?v=mxlvbpiv">
+<link rel="stylesheet" href="css/grund.css?v=mxlwsk0t">
+<link rel="stylesheet" href="css/handy.css?v=mxlwsk0t">
 </head>
 <body>
 <div id="app">
@@ -60,6 +60,7 @@
       <div class="einst" data-einst="zeitlimit"><div class="einst-titel">Bedenkzeit pro Zug</div><div class="wahl" data-werte="0,30,60,90" data-text="ohne,30 s,60 s,90 s"></div></div>
       <div class="einst" data-einst="nachkauf"><div class="einst-titel">Wer pleite ist, darf neu einsteigen</div><div class="wahl" data-werte="true,false" data-text="ja,nein"></div></div>
       <div class="einst" data-einst="chancen"><div class="einst-titel">Outs und Gewinnchance auf dem Handy</div><div class="wahl" data-werte="true,false" data-text="zeigen,aus"></div></div>
+      <div class="einst" data-einst="spass"><div class="einst-titel">Spaß-Modus (Emojis, Antreiben, Blödsinn)</div><div class="wahl" data-werte="true,false" data-text="an,aus"></div></div>
       <button class="knopf gross gold" id="knopfStart">Spiel starten</button>
       <div class="fehler" id="fehlerStart"></div>
       <button class="knopf leise" id="knopfBot">+ Testspieler (Computer) dazu</button>
@@ -84,6 +85,7 @@
         </div>
       </div>
       <div class="kopf-knoepfe">
+        <button class="emoji-knopf" id="knopfWurf" aria-label="Etwas werfen"><img src="wurf/tomate.svg" alt=""></button>
         <button class="emoji-knopf" id="knopfEmoji" aria-label="Reaktion senden"><img src="emoji/lachen.svg" alt=""></button>
         <button class="menue-knopf" id="knopfMenue" aria-label="Menü"><span></span><span></span><span></span></button>
       </div>
@@ -95,6 +97,16 @@
       <button data-e="cool"><img src="emoji/cool.svg" alt="Cool"></button>
       <button data-e="denken"><img src="emoji/denken.svg" alt="Hmm"></button>
       <button data-e="weinen"><img src="emoji/weinen.svg" alt="Weinen"></button>
+      <button data-e="clown"><img src="emoji/clown.svg" alt="Clown"></button>
+      <button data-e="huhn"><img src="emoji/huhn.svg" alt="Feigling"></button>
+      <button data-e="kacke"><img src="emoji/kacke.svg" alt="Mist"></button>
+      <button data-e="feuer"><img src="emoji/feuer.svg" alt="Heiß"></button>
+      <button data-e="affe"><img src="emoji/affe.svg" alt="Nicht hinschauen"></button>
+      <button data-e="geld"><img src="emoji/geld.svg" alt="Geld"></button>
+      <button data-e="schlafen"><img src="emoji/schlafen.svg" alt="Langweilig"></button>
+      <button data-e="augen"><img src="emoji/augen.svg" alt="Ich seh dich"></button>
+      <button data-e="party"><img src="emoji/party.svg" alt="Party"></button>
+      <button data-e="finger"><img src="emoji/finger.svg" alt="Stinkefinger"></button>
     </div>
 
     <div class="tischinfo">
@@ -197,6 +209,7 @@
         <div class="einst" data-einst="zeitlimit"><div class="einst-titel">Bedenkzeit pro Zug</div><div class="wahl" data-werte="0,30,60,90" data-text="ohne,30 s,60 s,90 s"></div></div>
         <div class="einst" data-einst="nachkauf"><div class="einst-titel">Neu einsteigen erlaubt</div><div class="wahl" data-werte="true,false" data-text="ja,nein"></div></div>
         <div class="einst" data-einst="chancen"><div class="einst-titel">Outs und Gewinnchance zeigen</div><div class="wahl" data-werte="true,false" data-text="ja,aus"></div></div>
+        <div class="einst" data-einst="spass"><div class="einst-titel">Spaß-Modus (Emojis, Antreiben, Blödsinn)</div><div class="wahl" data-werte="true,false" data-text="an,aus"></div></div>
         <div class="menue-gruppe">Spieler</div>
         <div id="mSpieler"></div>
         <button class="menue-punkt" id="mBeenden">Spiel beenden (Siegerehrung)</button>
@@ -206,6 +219,27 @@
     </div>
     <button class="knopf leise" id="mZu">Schließen</button>
   </div>
+
+  <!-- Werfen -->
+  <div class="blatt-hinter versteckt" id="wurfHinter"></div>
+  <div class="blatt" id="blattWurf">
+    <div class="blatt-griff"></div>
+    <div class="blatt-titel" id="wurfTitel">Was willst du werfen?</div>
+    <div class="wurf-dinge" id="wurfDinge">
+      <button data-ding="tomate"><img src="wurf/tomate.svg" alt=""><span>Tomate</span></button>
+      <button data-ding="torte"><img src="wurf/torte.svg" alt=""><span>Torte</span></button>
+      <button data-ding="ei"><img src="wurf/ei.svg" alt=""><span>Ei</span></button>
+      <button data-ding="wasser"><img src="wurf/wasser.svg" alt=""><span>Wasserbombe</span></button>
+      <button data-ding="schnee"><img src="wurf/schnee.svg" alt=""><span>Schneeball</span></button>
+      <button data-ding="fisch"><img src="wurf/fisch.svg" alt=""><span>Nasser Fisch</span></button>
+      <button data-ding="schlappe"><img src="wurf/schlappe.svg" alt=""><span>Schlappe</span></button>
+      <button data-ding="kacke"><img src="wurf/kacke.svg" alt=""><span>Häufchen</span></button>
+    </div>
+    <div class="wurf-ziele versteckt" id="wurfZiele"></div>
+    <button class="knopf leise" id="wurfZu">Abbrechen</button>
+  </div>
+  <button class="rache-knopf versteckt" id="knopfRache" type="button"></button>
+  <div class="treffer-voll" id="trefferVoll"><div class="tv-fleck" id="trefferFleck"></div><img id="trefferBild" alt=""><div class="tv-text" id="trefferText"></div></div>
 
   <!-- Hilfe: Handränge -->
   <div class="blatt-hinter versteckt" id="hilfeHinter"></div>
@@ -225,9 +259,9 @@
 </div>
 
 <script>window.FP_APP = true;</script>
-<script src="js/ton.js?v=mxlvbpiv"></script>
-<script src="js/fremd/nacl-fast.min.js?v=mxlvbpiv"></script>
-<script src="js/funk.js?v=mxlvbpiv"></script>
+<script src="js/ton.js?v=mxlwsk0t"></script>
+<script src="js/fremd/nacl-fast.min.js?v=mxlwsk0t"></script>
+<script src="js/funk.js?v=mxlwsk0t"></script>
 <script>
   // Fernseher-App als Gehirn: Raum steht im Link hinter dem #.
   // Die installierte App merkt sich den Tisch vom letzten Scannen, damit man nicht neu scannen muss.
@@ -244,9 +278,9 @@
     if (window.FP_APP && !ios) { var l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l); }
   })();
 </script>
-<script src="js/gemeinsam.js?v=mxlvbpiv"></script>
-<script src="js/auswertung.js?v=mxlvbpiv"></script>
-<script src="js/chancen.js?v=mxlvbpiv"></script>
-<script src="js/handy.js?v=mxlvbpiv"></script>
+<script src="js/gemeinsam.js?v=mxlwsk0t"></script>
+<script src="js/auswertung.js?v=mxlwsk0t"></script>
+<script src="js/chancen.js?v=mxlwsk0t"></script>
+<script src="js/handy.js?v=mxlwsk0t"></script>
 </body>
 </html>
