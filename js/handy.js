@@ -179,9 +179,41 @@
     if (schaut && karten.length) Array.prototype.forEach.call(box.children, function (c) { c.classList.add('offen'); });
     $('sHinweis').textContent = karten.length ? (offenAmTisch ? 'Deine Karten liegen offen' : 'Gedrückt halten zum Ansehen') : '';
     $('sHandName').textContent = karten.length ? (ich.meineHand || startHand(karten)) : '';
+    zeichneChancen(ich, karten);
     // Siegkarten
     var sieg = d.hand && d.hand.siegKarten;
     Array.prototype.forEach.call(box.children, function (c) { c.classList.toggle('genutzt', !!(sieg && sieg.indexOf(c.dataset.karte) >= 0)); });
+  }
+  /* ---------- Outs und Gewinnchance (rechnet das Handy selbst) ---------- */
+  var chancenSchl = '', chancenHtml = '';
+  function prozent(x) { var p = Math.round(x * 100); return (p === 0 && x > 0 ? '<1' : p) + ' %'; }
+  function zeichneChancen(ich, karten) {
+    var h = d.hand, box = $('sChancen');
+    var an = d.einst && d.einst.chancen !== false && window.PokerChancen;
+    var gegner = 0;
+    if (h && d.sitze) d.sitze.forEach(function (s, i) { if (s && i !== ich.sitz && s.imSpiel && !s.gefoldet) gegner++; });
+    if (!an || !h || karten.length !== 2 || ich.gefoldet || h.ergebnis || h.strasse === 'showdown' || !gegner) {
+      chancenSchl = ''; box.innerHTML = ''; return;
+    }
+    var board = h.board || [];
+    var schl = karten.join(',') + '|' + board.join(',') + '|' + gegner;
+    if (schl !== chancenSchl) {
+      chancenSchl = schl;
+      var zeilen = [];
+      try {
+        var o = board.length === 3 || board.length === 4 ? PokerChancen.outs(karten, board) : null;
+        if (o) {
+          if (o.anzahl) {
+            zeilen.push('<b>' + o.anzahl + ' Outs</b>: ' + o.ziele.slice(0, 3).map(function (z) { return z.anzahl + ' für ' + z.name; }).join(', '));
+            zeilen.push((o.bisRiver ? prozent(o.chance) + ' bis zum River (' + prozent(o.naechste) + ' mit der nächsten Karte)' : prozent(o.chance) + ' am River'));
+          } else zeilen.push('Keine Outs, die deine Hand verbessern');
+        }
+        var g = PokerChancen.gewinnchance(karten, board, gegner, gegner > 3 ? 1000 : 1500);
+        if (g !== null) zeilen.push('Gewinnchance ca. <b>' + prozent(g) + '</b> gegen ' + (gegner === 1 ? '1 Spieler' : gegner + ' Spieler'));
+      } catch (e) { zeilen = []; }
+      chancenHtml = zeilen.join('<br>');
+      box.innerHTML = chancenHtml;
+    }
   }
   var RANG = { A: 'Ass', K: 'König', Q: 'Dame', J: 'Bube', T: 'Zehn', 9: 'Neun', 8: 'Acht', 7: 'Sieben', 6: 'Sechs', 5: 'Fünf', 4: 'Vier', 3: 'Drei', 2: 'Zwei' };
   var RANG_M = { A: 'Asse', K: 'Könige', Q: 'Damen', J: 'Buben', T: 'Zehnen', 9: 'Neunen', 8: 'Achten', 7: 'Siebenen', 6: 'Sechsen', 5: 'Fünfen', 4: 'Vieren', 3: 'Dreien', 2: 'Zweien' };

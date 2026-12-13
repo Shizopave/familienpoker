@@ -121,10 +121,14 @@ section.seite {
 .hand-bereich.schaut .hand-karten .karte:last-child { transform: rotate(3deg) translateY(-6px); }
 .hand-karten.gefoldet { opacity: .3; filter: grayscale(.8); }
 .hand-karten.leer { min-height: calc(min(42vw, 23vh, 180px) * 1.4); }
-.hand-hinweis { margin-top: 14px; font-size: 15px; color: var(--text-3); text-align: center; }
+.hand-unten { position: relative; margin-top: 14px; min-height: 40px; align-self: stretch; }
+.hand-hinweis { font-size: 15px; color: var(--text-3); text-align: center; }
 .hand-name { position: absolute; bottom: 4px; left: 0; right: 0; text-align: center; font-size: 18px; font-weight: 700; color: var(--gold-hell); opacity: 0; transition: opacity .2s; }
 .hand-bereich.schaut .hand-name { opacity: 1; }
 .hand-bereich.schaut .hand-hinweis { opacity: 0; }
+.hand-chancen { position: absolute; top: -2px; left: 0; right: 0; text-align: center; font-size: 14px; line-height: 1.35; color: var(--text-2); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.hand-chancen b { color: #fff; font-weight: 700; }
+.hand-bereich.schaut .hand-chancen { opacity: 1; }
 .rollen { position: absolute; top: 4px; right: 0; display: flex; gap: 6px; }
 .rolle { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-family: var(--titel); font-weight: 700; font-size: 14px; box-shadow: 0 3px 8px rgba(0, 0, 0, .4); }
 .rolle.d { background: radial-gradient(circle at 35% 30%, #fff, #e8e3d6 60%, #b9b2a0); color: #1a1a1a; font-size: 17px; }
