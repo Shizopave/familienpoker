@@ -312,8 +312,8 @@
     $('zeigenWahl').classList.toggle('versteckt', !ich.darfZeigen);
     var rest = d.naechsteHandUm ? Math.ceil((d.naechsteHandUm - d.serverZeit - (Date.now() - empfangen)) / 1000) : 0;
     var uhr = rest > 0 ? 'Nächste Hand in ' + rest + ' s' : '';
-    var text = gezeigt ? 'Alle sehen deine Karten' : (ich.nichtGezeigt ? 'Deine Karten bleiben verdeckt' : 'Willst du deine Karten zeigen?');
-    $('sZeigenUhr').textContent = ich.darfZeigen ? (uhr || text) : text + (uhr ? ' · ' + uhr : '');
+    var text = gezeigt ? 'Alle sehen deine Karten' : (ich.nichtGezeigt ? 'Deine Karten bleiben verdeckt' : (ich.showdownVerloren ? 'Verloren. Karten zeigen?' : 'Willst du deine Karten zeigen?'));
+    $('sZeigenUhr').textContent = ich.darfZeigen ? (ich.showdownVerloren ? 'Verloren' + (uhr ? ' · ' + uhr : '') : (uhr || text)) : text + (uhr ? ' · ' + uhr : '');
   }
   setInterval(zeichneZeigen, 250);
 
@@ -441,8 +441,9 @@
 
     // Mini-Board
     var board = h ? h.board : [];
+    // Die offenen Karten in der Mitte gibt es nur am Fernseher (Paves Wunsch)
     var mb = $('sBoard');
-    if (mb.dataset.s !== board.join(',') + (h ? h.nr : '')) {
+    if (mb && mb.dataset.s !== board.join(',') + (h ? h.nr : '')) {
       mb.dataset.s = board.join(',') + (h ? h.nr : '');
       mb.innerHTML = '';
       for (var k = 0; k < 5; k++) {
@@ -452,7 +453,7 @@
       }
     }
     var sieg = h && h.siegKarten;
-    Array.prototype.forEach.call(mb.children, function (c) {
+    if (mb) Array.prototype.forEach.call(mb.children, function (c) {
       c.classList.toggle('genutzt', !!(sieg && c.dataset.karte && sieg.indexOf(c.dataset.karte) >= 0));
     });
 
@@ -521,6 +522,7 @@
   function zeichne(neu) {
     d = neu;
     empfangen = Date.now();
+    pruefeEmojis();
     if (token && !d.ich) {
       // Token ist nicht mehr gültig (z. B. neu gestartet oder rausgeworfen)
       token = null;
@@ -558,6 +560,36 @@
   document.addEventListener('click', function (e) {
     if (!$('emojiLeiste').classList.contains('versteckt') && !$('emojiLeiste').contains(e.target)) emojiZu();
   });
+
+  // Emojis der anderen klein oben einblenden
+  var letzteEv = null;
+  function pruefeEmojis() {
+    var liste = (d && d.ereignisse) || [];
+    var max = liste.length ? liste[liste.length - 1].id : 0;
+    if (letzteEv === null || max < letzteEv) { letzteEv = max; return; }
+    liste.forEach(function (e) {
+      if (e.id <= letzteEv || e.typ !== 'emoji') return;
+      if (d.ich && e.sitz === d.ich.sitz) return;
+      var s = d.sitze[e.sitz];
+      zeigeEmojiKlein(e.e, s ? s.name : '');
+    });
+    letzteEv = max;
+  }
+  var EMOJI_OK = { lachen: 1, schreck: 1, klatschen: 1, cool: 1, denken: 1, weinen: 1 };
+  function zeigeEmojiKlein(name, wer) {
+    if (!EMOJI_OK[name]) return;
+    var box = $('emojiAnzeige');
+    var b = el('div', 'emoji-klein');
+    var img = document.createElement('img');
+    img.src = 'emoji/' + name + '.svg';
+    img.alt = '';
+    b.appendChild(img);
+    b.appendChild(el('span', '', wer));
+    box.appendChild(b);
+    while (box.children.length > 2) box.firstChild.remove();
+    setTimeout(function () { b.classList.add('weg'); }, 2300);
+    setTimeout(function () { b.remove(); }, 2700);
+  }
 
   /* ---------- Hilfe: Welche Hand schlägt welche? ---------- */
   var HAENDE = [

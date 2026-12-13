@@ -293,3 +293,15 @@ section.seite {
 .ende-wert.minus { color: #ff9a9a; }
 .ende-fakten { margin-top: 12px; font-size: 14px; color: var(--text-3); display: flex; flex-direction: column; gap: 4px; }
 #knopfNeuesSpiel { margin-top: 16px; }
+
+/* Emojis der anderen: klein oben in der Mitte */
+.emoji-anzeige { position: fixed; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 78px); z-index: 50; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.emoji-klein {
+  display: flex; align-items: center; gap: 8px; padding: 5px 14px 5px 6px; border-radius: 999px;
+  background: rgba(20, 26, 38, .92); border: 1px solid rgba(214, 178, 94, .4); box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+  font-size: 15px; font-weight: 700; color: var(--text);
+  animation: emojiRein .35s cubic-bezier(.2, .9, .3, 1.3) both; transition: opacity .4s, transform .4s;
+}
+.emoji-klein img { width: 32px; height: 32px; display: block; }
+.emoji-klein.weg { opacity: 0; transform: translateY(-8px); }
+@keyframes emojiRein { from { opacity: 0; transform: translateY(-10px) scale(.8); } to { opacity: 1; transform: none; } }

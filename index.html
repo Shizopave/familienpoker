@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
 <title>Poker · Texas Hold'em</title>
-<link rel="stylesheet" href="css/grund.css?v=mxkzw9e8">
-<link rel="stylesheet" href="css/handy.css?v=mxkzw9e8">
+<link rel="stylesheet" href="css/grund.css?v=mxlr4jg3">
+<link rel="stylesheet" href="css/handy.css?v=mxlr4jg3">
 </head>
 <body>
 <div id="app">
@@ -92,7 +92,6 @@
         <div class="ti-wert"><span class="ti-titel">Pot</span><b id="sPot">0</b></div>
         <div class="ti-wert"><span class="ti-titel">Dein Einsatz</span><b id="sEinsatz">0</b></div>
       </div>
-      <div class="mini-board" id="sBoard"></div>
     </div>
 
     <div class="status" id="sStatus"><span id="sStatusText">Gleich geht's los</span></div>
@@ -204,17 +203,18 @@
 
   <div class="dran-rahmen" id="dranRahmen"></div>
   <div class="toast" id="toast"></div>
+  <div class="emoji-anzeige" id="emojiAnzeige"></div>
   <div class="verbindung-weg versteckt" id="verbindungWeg">Verbindung zum Tisch wird gesucht …</div>
 </div>
 
-<script src="js/ton.js?v=mxkzw9e8"></script>
-<script src="js/fremd/nacl-fast.min.js?v=mxkzw9e8"></script>
-<script src="js/funk.js?v=mxkzw9e8"></script>
+<script src="js/ton.js?v=mxlr4jg3"></script>
+<script src="js/fremd/nacl-fast.min.js?v=mxlr4jg3"></script>
+<script src="js/funk.js?v=mxlr4jg3"></script>
 <script>
   // Fernseher-App als Gehirn: Raum steht im Link hinter dem #
   (function () { var r = window.Funk && Funk.raumAusHash(location.hash); if (r) window.FunkHandy = Funk.handy(r); })();
 </script>
-<script src="js/gemeinsam.js?v=mxkzw9e8"></script>
-<script src="js/handy.js?v=mxkzw9e8"></script>
+<script src="js/gemeinsam.js?v=mxlr4jg3"></script>
+<script src="js/handy.js?v=mxlr4jg3"></script>
 </body>
 </html>
